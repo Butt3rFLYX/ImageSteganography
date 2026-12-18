@@ -5,35 +5,49 @@ from PIL import Image
 
 def message_to_bits(message):
     """
-    Convert a text message into a string of bits. The first 32 bits store the length of the message in characters.  
-    Each character is represented by eight bits.  
+    Convert a text message into a string of bits. The text is stored as UTF-8, so any character
+    (for example ä, ğ, € or emoji) can be hidden. The first 32 bits store the length of the message in bytes.
+    Each byte is represented by eight bits.
     """
-    length = len(message)
-    length_bits = format(length, '032b')
-    message_bits = ''.join([format(ord(c), '08b') for c in message])
+    data = message.encode('utf-8')
+    length_bits = format(len(data), '032b')
+    message_bits = ''.join(format(byte, '08b') for byte in data)
     return length_bits + message_bits
 
 
 def bits_to_message(bits):
     """
-    Convert a string of bits back into the original text message.  
-    The first 32 bits indicate how many characters the message contains.  
+    Convert a string of bits back into the original text message.
+    The first 32 bits indicate how many bytes the message contains.
     """
     length = int(bits[:32], 2)
     message_bits = bits[32:32 + length * 8]
-    chars = [chr(int(message_bits[i:i+8], 2)) for i in range(0, len(message_bits), 8)]
-    return ''.join(chars)
+    data = bytes(int(message_bits[i:i+8], 2) for i in range(0, len(message_bits), 8))
+    try:
+        return data.decode('utf-8')
+    except UnicodeDecodeError:
+        # Images made with older versions stored one byte per character (Latin-1).
+        return data.decode('latin-1')
+
+
+def _open_cover_image(image_path):
+    """Open an image as RGB, or RGBA if it has transparency (the alpha channel is kept as it is)."""
+    with Image.open(image_path) as img:
+        has_alpha = 'A' in img.getbands() or 'transparency' in img.info
+        return img.convert('RGBA' if has_alpha else 'RGB')
 
 
 def hide_message_in_image(image_path, message, output_path):
     """
-    Embed a secret message into an image using the least significant bit technique.  
-    Each pixel has three colour channels, and we modify the least significant bit of each channel to store message bits.  
-    The function writes the modified image to the specified output path.  
+    Embed a secret message into an image using the least significant bit technique.
+    Each pixel has three colour channels, and we modify the least significant bit of each channel to store message bits.
+    The function writes the modified image to the specified output path as PNG, because lossy formats
+    such as JPEG would destroy the hidden bits.
     """
-    img = Image.open(image_path)
-    if img.mode != 'RGB':
-        img = img.convert('RGB')
+    if not output_path.lower().endswith('.png'):
+        raise ValueError("Please save the image as .png. Other formats such as JPEG would destroy the hidden message.")
+
+    img = _open_cover_image(image_path)
     width, height = img.size
     pixels = img.load()
 
@@ -46,9 +60,9 @@ def hide_message_in_image(image_path, message, output_path):
     bit_index = 0
     for y in range(height):
         for x in range(width):
-            r, g, b = pixels[x, y]
+            pixel = pixels[x, y]
             new_colors = []
-            for colour in (r, g, b):
+            for colour in pixel[:3]:
                 if bit_index < total_bits:
                     bit = int(bitstring[bit_index])
                     new_colour = (colour & ~1) | bit
@@ -56,38 +70,43 @@ def hide_message_in_image(image_path, message, output_path):
                 else:
                     new_colour = colour
                 new_colors.append(new_colour)
-            pixels[x, y] = tuple(new_colors)
+            pixels[x, y] = tuple(new_colors) + tuple(pixel[3:])
             if bit_index >= total_bits:
                 break
         if bit_index >= total_bits:
             break
-    img.save(output_path)
+    img.save(output_path, format='PNG')
 
 
 def extract_message_from_image(image_path):
     """
-    Retrieve a hidden message from an image by reading the least significant bits of its pixels.  
-    The function reads the first 32 bits to determine the message length and then reads the corresponding number of bits to reconstruct the message.  
+    Retrieve a hidden message from an image by reading the least significant bits of its pixels.
+    The function reads the first 32 bits to determine the message length and then reads the corresponding number of bits to reconstruct the message.
+    Returns an empty string if the image cannot contain a message of that length.
     """
-    img = Image.open(image_path)
-    if img.mode != 'RGB':
+    with Image.open(image_path) as img:
         img = img.convert('RGB')
     width, height = img.size
     pixels = img.load()
-    bits = ''
-    message_length = None
-    for y in range(height):
-        for x in range(width):
-            for colour in pixels[x, y]:
-                bits += str(colour & 1)
-                if message_length is None and len(bits) == 32:
-                    message_length = int(bits, 2)
-                if message_length is not None:
-                    total_needed = 32 + message_length * 8
-                    if len(bits) >= total_needed:
-                        relevant_bits = bits[:total_needed]
-                        return bits_to_message(relevant_bits)
-    return ""
+    capacity = width * height * 3
+
+    def lsb_bits():
+        for y in range(height):
+            for x in range(width):
+                for colour in pixels[x, y]:
+                    yield str(colour & 1)
+
+    bit_source = lsb_bits()
+    if capacity < 32:
+        return ""
+    length_bits = ''.join(next(bit_source) for _ in range(32))
+    message_length = int(length_bits, 2)
+    total_needed = 32 + message_length * 8
+    if total_needed > capacity:
+        # The "length" is just random pixel noise: there is no hidden message.
+        return ""
+    message_bits = ''.join(next(bit_source) for _ in range(message_length * 8))
+    return bits_to_message(length_bits + message_bits)
 
 
 class SteganographyApp(tk.Tk):
