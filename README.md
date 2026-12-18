@@ -17,7 +17,7 @@ This repository contains a Python program with a graphical user interface built 
 ## Prerequisites  
 
 * Python 3.x  
-* Pillow (`pip install pillow`)  
+* Pillow: `pip install -r requirements.txt`  
 
 ## Usage  
 
@@ -38,6 +38,6 @@ The output image is saved to a file you choose during the saving process. It is 
 ## Running the tests
 
 ```
-python -m pip install pytest pillow
+python -m pip install pytest -r requirements.txt
 python -m pytest
 ```
