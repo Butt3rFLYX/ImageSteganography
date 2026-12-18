@@ -175,7 +175,11 @@ class SteganographyApp(tk.Tk):
         if not self.extract_image_path:
             messagebox.showerror("Error", "Please load an image first.")
             return
-        message = extract_message_from_image(self.extract_image_path)
+        try:
+            message = extract_message_from_image(self.extract_image_path)
+        except Exception as e:
+            messagebox.showerror("Error", f"Could not read the image: {e}")
+            return
         if message:
             self.extract_result.set(message)
         else:
