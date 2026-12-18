@@ -1,5 +1,7 @@
 # Image Steganography GUI  
 
+[![tests](https://github.com/Butt3rFLYX/ImageSteganography/actions/workflows/tests.yml/badge.svg)](https://github.com/Butt3rFLYX/ImageSteganography/actions/workflows/tests.yml)
+
 This repository contains a Python program with a graphical user interface built with tkinter. The application allows you to hide a secret message inside an image using the least significant bit (LSB) steganography method and to extract a hidden message from an image.  
 
 ## Features  
@@ -9,6 +11,8 @@ This repository contains a Python program with a graphical user interface built 
 * Uses the Pillow library for image processing and tkinter for the GUI.  
 * Implements the LSB method to embed bits of the message into the least significant bits of the image's pixels.  
 * Automatically handles message length and detects if the message is too long for the chosen image.  
+* Any text can be hidden, including umlauts, other non-English letters and emoji (stored as UTF-8).  
+* Transparent images keep their transparency.  
 
 ## Prerequisites  
 
@@ -29,4 +33,11 @@ The application opens with two tabs:
 
 2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Decrypt** to display the extracted text.  
 
-The output image is saved to a file you choose during the saving process. 
+The output image is saved to a file you choose during the saving process. It is always saved as PNG: lossy formats such as JPEG would destroy the hidden message. The cover image you load can be PNG, JPEG or BMP.
+
+## Running the tests
+
+```
+python -m pip install pytest pillow
+python -m pytest
+```
