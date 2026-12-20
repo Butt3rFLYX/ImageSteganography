@@ -39,3 +39,29 @@ def test_extract_shows_hidden_message(app, tmp_path):
     app.extract_message()
     assert app.errors == []
     assert app.extract_result.get() == "Merhaba ğş"
+
+
+def test_loaded_image_name_is_shown(app, monkeypatch, tmp_path):
+    assert app.hide_file_label.get() == "No image loaded"
+    assert app.extract_file_label.get() == "No image loaded"
+
+    chosen = str(tmp_path / "holiday.png")
+    monkeypatch.setattr(steganography_gui.filedialog, "askopenfilename", lambda **kw: chosen)
+    app.load_hide_image()
+    assert app.hide_image_path == chosen
+    assert app.hide_file_label.get() == "Loaded: holiday.png"
+
+    app.extract_result.set("message of the previous image")
+    app.load_extract_image()
+    assert app.extract_image_path == chosen
+    assert app.extract_file_label.get() == "Loaded: holiday.png"
+    assert app.extract_result.get() == ""
+
+
+def test_cancelled_dialog_keeps_the_previous_image(app, monkeypatch):
+    app.hide_image_path = "/old/cover.png"
+    app.hide_file_label.set("Loaded: cover.png")
+    monkeypatch.setattr(steganography_gui.filedialog, "askopenfilename", lambda **kw: "")
+    app.load_hide_image()
+    assert app.hide_image_path == "/old/cover.png"
+    assert app.hide_file_label.get() == "Loaded: cover.png"

@@ -1,3 +1,4 @@
+import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image
@@ -131,6 +132,8 @@ class SteganographyApp(tk.Tk):
     def _create_hide_tab(self):
         load_button = ttk.Button(self.hide_tab, text="Load Image", command=self.load_hide_image)
         load_button.pack(pady=10)
+        self.hide_file_label = tk.StringVar(value="No image loaded")
+        ttk.Label(self.hide_tab, textvariable=self.hide_file_label).pack()
         self.message_text = tk.Text(self.hide_tab, height=10)
         self.message_text.pack(padx=10, pady=10, fill="both", expand=True)
         save_button = ttk.Button(self.hide_tab, text="Save", command=self.save_hidden_image)
@@ -139,6 +142,8 @@ class SteganographyApp(tk.Tk):
     def _create_extract_tab(self):
         load_button = ttk.Button(self.extract_tab, text="Load Image", command=self.load_extract_image)
         load_button.pack(pady=10)
+        self.extract_file_label = tk.StringVar(value="No image loaded")
+        ttk.Label(self.extract_tab, textvariable=self.extract_file_label).pack()
         self.extract_result = tk.StringVar()
         result_label = ttk.Label(self.extract_tab, textvariable=self.extract_result, wraplength=500)
         result_label.pack(padx=10, pady=10, fill="both", expand=True)
@@ -149,6 +154,7 @@ class SteganographyApp(tk.Tk):
         path = filedialog.askopenfilename(filetypes=[("Image files", "*.png *.jpg *.jpeg *.bmp")])
         if path:
             self.hide_image_path = path
+            self.hide_file_label.set(f"Loaded: {os.path.basename(path)}")
 
     def save_hidden_image(self):
         if not self.hide_image_path:
@@ -170,6 +176,9 @@ class SteganographyApp(tk.Tk):
         path = filedialog.askopenfilename(filetypes=[("Image files", "*.png *.jpg *.jpeg *.bmp")])
         if path:
             self.extract_image_path = path
+            self.extract_file_label.set(f"Loaded: {os.path.basename(path)}")
+            # The old result belongs to the previous image.
+            self.extract_result.set("")
 
     def extract_message(self):
         if not self.extract_image_path:

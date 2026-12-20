@@ -29,7 +29,7 @@ python steganography_gui.py
 
 The application opens with two tabs:  
 
-1. **Hide**: Click **Load Image** to choose a cover image, enter your secret message in the text field and click **Save** to generate a new image file with the hidden message.  
+1. **Hide**: Click **Load Image** to choose a cover image (its file name is shown below the button), enter your secret message in the text field and click **Save** to generate a new image file with the hidden message.  
 
 2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Extract** to display the hidden text.  
 
