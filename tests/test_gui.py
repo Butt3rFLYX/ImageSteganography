@@ -25,7 +25,7 @@ def test_extract_from_a_file_that_is_not_an_image(app, tmp_path):
     fake = tmp_path / "fake.png"
     fake.write_text("this is not an image")
     app.extract_image_path = str(fake)
-    app.decrypt_message()
+    app.extract_message()
     assert len(app.errors) == 1
     assert "Could not read the image" in app.errors[0]
 
@@ -36,6 +36,6 @@ def test_extract_shows_hidden_message(app, tmp_path):
     out = tmp_path / "out.png"
     steganography_gui.hide_message_in_image(str(cover), "Merhaba ğş", str(out))
     app.extract_image_path = str(out)
-    app.decrypt_message()
+    app.extract_message()
     assert app.errors == []
     assert app.extract_result.get() == "Merhaba ğş"

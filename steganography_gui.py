@@ -142,8 +142,8 @@ class SteganographyApp(tk.Tk):
         self.extract_result = tk.StringVar()
         result_label = ttk.Label(self.extract_tab, textvariable=self.extract_result, wraplength=500)
         result_label.pack(padx=10, pady=10, fill="both", expand=True)
-        decrypt_button = ttk.Button(self.extract_tab, text="Decrypt", command=self.decrypt_message)
-        decrypt_button.pack(pady=10)
+        extract_button = ttk.Button(self.extract_tab, text="Extract", command=self.extract_message)
+        extract_button.pack(pady=10)
 
     def load_hide_image(self):
         path = filedialog.askopenfilename(filetypes=[("Image files", "*.png *.jpg *.jpeg *.bmp")])
@@ -171,7 +171,7 @@ class SteganographyApp(tk.Tk):
         if path:
             self.extract_image_path = path
 
-    def decrypt_message(self):
+    def extract_message(self):
         if not self.extract_image_path:
             messagebox.showerror("Error", "Please load an image first.")
             return

@@ -31,7 +31,7 @@ The application opens with two tabs:
 
 1. **Hide**: Click **Load Image** to choose a cover image, enter your secret message in the text field and click **Save** to generate a new image file with the hidden message.  
 
-2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Decrypt** to display the extracted text.  
+2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Extract** to display the hidden text.  
 
 The output image is saved to a file you choose during the saving process. It is always saved as PNG: lossy formats such as JPEG would destroy the hidden message. The cover image you load can be PNG, JPEG or BMP.
 
