@@ -29,11 +29,19 @@ python steganography_gui.py
 
 The application opens with two tabs:  
 
-1. **Hide**: Click **Load Image** to choose a cover image, enter your secret message in the text field and click **Save** to generate a new image file with the hidden message.  
+1. **Hide**: Click **Load Image** to choose a cover image (its file name is shown below the button), enter your secret message in the text field and click **Save** to generate a new image file with the hidden message.  
 
-2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Decrypt** to display the extracted text.  
+2. **Extract**: Click **Load Image** to select an image containing a hidden message and click **Extract** to display the hidden text.  
 
 The output image is saved to a file you choose during the saving process. It is always saved as PNG: lossy formats such as JPEG would destroy the hidden message. The cover image you load can be PNG, JPEG or BMP.
+
+## Security note
+
+This program **hides** a message, it does **not encrypt** it. Anyone who runs this program (or any other LSB tool) on the image can read the message in plain text. Changes in the least significant bits can also be detected with statistical tools, so it is not invisible to someone who is looking for it.
+
+Messengers and social networks usually compress uploaded images. That destroys the hidden message, so send the PNG file as a document or file instead.
+
+If the message has to stay secret, use [CIPHERIS](https://github.com/Butt3rFLYX/CIPHERIS) instead: it encrypts the message with a password (Argon2id + XChaCha20-Poly1305) before hiding it in the image.
 
 ## Running the tests
 
