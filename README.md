@@ -41,7 +41,7 @@ This program **hides** a message, it does **not encrypt** it. Anyone who runs th
 
 Messengers and social networks usually compress uploaded images. That destroys the hidden message, so send the PNG file as a document or file instead.
 
-If the message has to stay secret, use [CIPHERIS](https://github.com/Butt3rFLYX/CIPHERIS) instead: it encrypts the message with a password (Argon2id + XChaCha20-Poly1305) before hiding it in the image.
+If the message has to stay secret, use [CIPHERIS](https://github.com/Butt3rFLYX/CIPHERIS) instead: it encrypts the message with a randomly generated key (Argon2id + XChaCha20-Poly1305) before hiding it in the image.
 
 ## Running the tests
 
