@@ -95,3 +95,43 @@ def test_tiny_image(tmp_path):
     tiny = tmp_path / "tiny.png"
     Image.new("RGB", (2, 2)).save(tiny)
     assert extract_message_from_image(str(tiny)) == ""
+
+
+def test_phone_photo_is_saved_upright(tmp_path):
+    # Phones store portrait photos sideways and add an EXIF note on how to turn them.
+    photo = Image.new("RGB", (40, 20), "blue")
+    photo.paste("red", (0, 0, 20, 20))
+    exif = Image.Exif()
+    exif[0x0112] = 6  # orientation: turn 90 degrees clockwise to view
+    path = tmp_path / "photo.jpg"
+    photo.save(path, exif=exif, quality=95)
+
+    out = tmp_path / "out.png"
+    hide_message_in_image(str(path), "hello", str(out))
+
+    assert extract_message_from_image(str(out)) == "hello"
+    with Image.open(out) as saved:
+        assert saved.size == (20, 40)
+        red, _, blue = saved.getpixel((10, 5))
+        assert red > 200 and blue < 50  # the red half is at the top
+        red, _, blue = saved.getpixel((10, 35))
+        assert red < 50 and blue > 200
+        assert saved.getexif().get(0x0112, 1) == 1  # viewers must not turn it again
+
+
+def test_image_with_damaged_exif_data_still_works(tmp_path):
+    path = tmp_path / "damaged.png"
+    Image.new("RGB", (40, 20), "blue").save(path, exif=b"Exif\x00\x00garbage!")
+    out = tmp_path / "out.png"
+    hide_message_in_image(str(path), "hello", str(out))
+    assert extract_message_from_image(str(out)) == "hello"
+
+
+def test_partly_damaged_picture_is_refused(tmp_path):
+    path = tmp_path / "damaged.png"
+    Image.effect_noise((200, 200), 100).save(path)
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 255  # one wrong byte in the middle of the picture
+    path.write_bytes(data)
+    with pytest.raises(OSError):
+        hide_message_in_image(str(path), "hello", str(tmp_path / "out.png"))
