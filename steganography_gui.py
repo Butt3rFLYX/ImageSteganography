@@ -34,6 +34,7 @@ def bits_to_message(bits):
 def _open_cover_image(image_path):
     """Open an image as RGB, or RGBA if it has transparency (the alpha channel is kept as it is)."""
     with Image.open(image_path) as img:
+        img.load()  # a damaged picture must fail here, not inside the try below
         # Phones store portrait photos sideways plus an EXIF note on how to turn them.
         # The note is not saved with the new image, so the photo has to be turned here.
         try:

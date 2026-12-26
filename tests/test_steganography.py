@@ -125,3 +125,13 @@ def test_image_with_damaged_exif_data_still_works(tmp_path):
     out = tmp_path / "out.png"
     hide_message_in_image(str(path), "hello", str(out))
     assert extract_message_from_image(str(out)) == "hello"
+
+
+def test_partly_damaged_picture_is_refused(tmp_path):
+    path = tmp_path / "damaged.png"
+    Image.effect_noise((200, 200), 100).save(path)
+    data = bytearray(path.read_bytes())
+    data[len(data) // 2] ^= 255  # one wrong byte in the middle of the picture
+    path.write_bytes(data)
+    with pytest.raises(OSError):
+        hide_message_in_image(str(path), "hello", str(tmp_path / "out.png"))
