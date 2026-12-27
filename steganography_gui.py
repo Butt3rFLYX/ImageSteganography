@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 def message_to_bits(message):
@@ -34,6 +34,13 @@ def bits_to_message(bits):
 def _open_cover_image(image_path):
     """Open an image as RGB, or RGBA if it has transparency (the alpha channel is kept as it is)."""
     with Image.open(image_path) as img:
+        img.load()  # a damaged picture must fail here, not inside the try below
+        # Phones store portrait photos sideways plus an EXIF note on how to turn them.
+        # The note is not saved with the new image, so the photo has to be turned here.
+        try:
+            img = ImageOps.exif_transpose(img)
+        except Exception:
+            pass  # damaged EXIF data (Pillow raises many different errors): use the photo as it is
         has_alpha = 'A' in img.getbands() or 'transparency' in img.info
         return img.convert('RGBA' if has_alpha else 'RGB')
 
