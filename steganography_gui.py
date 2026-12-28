@@ -1,6 +1,7 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from tkinter.scrolledtext import ScrolledText
 from PIL import Image, ImageOps
 
 
@@ -151,11 +152,20 @@ class SteganographyApp(tk.Tk):
         load_button.pack(pady=10)
         self.extract_file_label = tk.StringVar(value="No image loaded")
         ttk.Label(self.extract_tab, textvariable=self.extract_file_label).pack()
-        self.extract_result = tk.StringVar()
-        result_label = ttk.Label(self.extract_tab, textvariable=self.extract_result, wraplength=500)
-        result_label.pack(padx=10, pady=10, fill="both", expand=True)
-        extract_button = ttk.Button(self.extract_tab, text="Extract", command=self.extract_message)
-        extract_button.pack(pady=10)
+        # The button is packed before the text, so it stays visible when the window is made smaller.
+        self.extract_button = ttk.Button(self.extract_tab, text="Extract", command=self.extract_message)
+        self.extract_button.pack(side="bottom", pady=10)
+        self.extract_result = ScrolledText(self.extract_tab, height=10, wrap="word", state="disabled")
+        self.extract_result.pack(padx=10, pady=10, fill="both", expand=True)
+        # On macOS a read-only text field needs the focus before its text can be copied.
+        self.extract_result.bind("<Button-1>", lambda event: self.extract_result.focus_set())
+
+    def _show_result(self, text):
+        """Show text in the read-only result field, replacing what was there before."""
+        self.extract_result.config(state="normal")
+        self.extract_result.delete("1.0", tk.END)
+        self.extract_result.insert("1.0", text)
+        self.extract_result.config(state="disabled")
 
     def load_hide_image(self):
         path = filedialog.askopenfilename(filetypes=[("Image files", "*.png *.jpg *.jpeg *.bmp")])
@@ -185,7 +195,7 @@ class SteganographyApp(tk.Tk):
             self.extract_image_path = path
             self.extract_file_label.set(f"Loaded: {os.path.basename(path)}")
             # The old result belongs to the previous image.
-            self.extract_result.set("")
+            self._show_result("")
 
     def extract_message(self):
         if not self.extract_image_path:
@@ -197,9 +207,9 @@ class SteganographyApp(tk.Tk):
             messagebox.showerror("Error", f"Could not read the image: {e}")
             return
         if message:
-            self.extract_result.set(message)
+            self._show_result(message)
         else:
-            self.extract_result.set("No hidden message found.")
+            self._show_result("No hidden message found.")
 
 
 if __name__ == "__main__":
